@@ -1,0 +1,47 @@
+{
+  "expo": {
+    "name": "geoentry-mobile",
+    "slug": "geoentry-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/geoentry.png",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "GeoEntry necesita acceso a tu ubicación en segundo plano para abrirte la puerta mágicamente al llegar a casa."
+        }
+      ]
+    ],
+    "splash": {
+      "image": "./assets/geoentry.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/geoentry.png",
+        "backgroundColor": "#ffffff"
+      },
+      "edgeToEdgeEnabled": true,
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "package": "com.rdrlh.geoentrymobile"
+    },
+    "web": {
+      "favicon": "./assets/geoentry.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "8d258b72-99d0-4cd8-902b-d4f73b40dcc5"
+      }
+    }
+  }
+}
