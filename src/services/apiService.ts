@@ -335,6 +335,16 @@ class ApiService {
   }
 
   // Registrar dispositivo móvil en el backend
+  /**
+   * Pide al backend una API key nueva para el dispositivo (rota la anterior).
+   * Se muestra una sola vez; se entrega al ESP32 durante el aprovisionamiento.
+   */
+  async issueDeviceApiKey(
+    deviceId: string,
+  ): Promise<{ device_id: string; api_key: string }> {
+    return this.makeRequest(`/devices/${deviceId}/api-key`, { method: 'POST' });
+  }
+
   async registerDevice(): Promise<void> {
     try {
       const userId = await this.getCurrentUserId();
