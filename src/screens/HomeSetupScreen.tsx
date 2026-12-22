@@ -7,6 +7,7 @@ import styled from 'styled-components/native';
 import { COLORS, TYPOGRAPHY, SPACING } from '../theme';
 import { useHomeLocation } from '../contexts/HomeLocationContext';
 import { PROXIMITY_RADIUS_OPTIONS } from '../types/location';
+import { logger } from '../utils/logger'
 
 const { width, height } = Dimensions.get('window');
 
@@ -431,7 +432,7 @@ const HomeSetupScreen: React.FC = () => {
           setFormData(prev => ({ ...prev, address: addressString }));
         }
       } catch (error) {
-        console.log('Could not get address:', error);
+        logger.debug('Could not get address:', error);
       }
 
     } catch (error) {
@@ -567,7 +568,7 @@ const HomeSetupScreen: React.FC = () => {
         setFormData(prev => ({ ...prev, address: addressString }));
       }
     } catch (error) {
-      console.log('Could not get address for selected location:', error);
+      logger.debug('Could not get address for selected location:', error);
     }
 
     setShowMapModal(false);

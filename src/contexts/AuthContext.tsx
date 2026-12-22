@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState, ReactNode } from
 import { authService, AuthUser, Profile } from '../services/authService'
 import { apiService } from '../services/apiService'
 import { Session } from '@supabase/supabase-js'
+import { logger } from '../utils/logger'
 
 interface AuthContextType {
   session: Session | null
@@ -33,7 +34,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       if (session?.user) {
         loadUserProfile()
       } else {
-        console.log('No initial session found');
+        logger.debug('No initial session found');
         setLoading(false)
       }
     })

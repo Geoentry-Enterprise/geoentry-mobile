@@ -4,6 +4,7 @@ import { deviceService } from './deviceService';
 import { checkProximity } from '../utils/locationUtils';
 import { Coordinates } from '../types/location';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { logger } from '../utils/logger'
 
 const LAST_STATE_KEY = '@geoentry_last_proximity_state';
 
@@ -25,13 +26,13 @@ TaskManager.defineTask(LOCATION_TASK_NAME, async ({ data, error }) => {
         longitude: currentLocationCoords.longitude,
       };
 
-      console.log('📍 [Background] Ubicación detectada:', currentLocation);
+      logger.debug('📍 [Background] Ubicación detectada:', currentLocation);
 
       // Obtener ubicaciones guardadas desde la API (Supabase)
       const homeLocations = await apiService.getLocations();
       
       if (homeLocations.length === 0) {
-        console.log('No hay ubicaciones registradas para el usuario.');
+        logger.debug('No hay ubicaciones registradas para el usuario.');
         return;
       }
 
@@ -48,7 +49,7 @@ TaskManager.defineTask(LOCATION_TASK_NAME, async ({ data, error }) => {
           const deviceId = await deviceService.getDeviceId();
           const userId = await deviceService.getUserId();
           
-          console.log(`🏠 [Background] Cerca de: ${proximityResult.nearestLocation.name} (EVENTO ENTER ENVIADO)`);
+          logger.debug(`🏠 [Background] Cerca de: ${proximityResult.nearestLocation.name} (EVENTO ENTER ENVIADO)`);
           
           await apiService.sendProximityEvent({
             type: 'enter',
@@ -67,7 +68,7 @@ TaskManager.defineTask(LOCATION_TASK_NAME, async ({ data, error }) => {
             locationId: proximityResult.nearestLocation.id 
           }));
         } else {
-          console.log(`🏠 [Background] Sigues cerca de: ${proximityResult.nearestLocation.name} (Ignorando)`);
+          logger.debug(`🏠 [Background] Sigues cerca de: ${proximityResult.nearestLocation.name} (Ignorando)`);
         }
       } 
       // Si el estado cambió a "Lejos de casa" (Exit)
@@ -79,7 +80,7 @@ TaskManager.defineTask(LOCATION_TASK_NAME, async ({ data, error }) => {
         const lastLocation = homeLocations.find((l: any) => l.id === lastState.locationId);
         
         if (lastLocation) {
-          console.log(`🚪 [Background] Saliste de: ${lastLocation.name} (EVENTO EXIT ENVIADO)`);
+          logger.debug(`🚪 [Background] Saliste de: ${lastLocation.name} (EVENTO EXIT ENVIADO)`);
           
           await apiService.sendProximityEvent({
             type: 'exit',
