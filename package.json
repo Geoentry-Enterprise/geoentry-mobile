@@ -37,7 +37,7 @@
     "react-native-toast-message": "^2.3.0",
     "react-native-url-polyfill": "^2.0.0",
     "react-native-uuid": "^2.0.3",
-    "react-native-web": "^0.21.2",
+    "react-native-web": "^0.22.0",
     "react-native-worklets-core": "^1.6.3",
     "styled-components": "^6.1.18",
     "twrnc": "^4.8.0",
