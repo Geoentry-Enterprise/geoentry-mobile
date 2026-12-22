@@ -6,6 +6,7 @@ import { apiService } from '../services/apiService';
 import { deviceService } from '../services/deviceService';
 import { checkProximity } from '../utils/locationUtils';
 import { LOCATION_TASK_NAME } from '../services/backgroundLocationTask';
+import { logger } from '../utils/logger'
 
 interface UseProximityDetectionOptions {
   enableWatching?: boolean;
@@ -66,7 +67,7 @@ export const useProximityDetection = (options: UseProximityDetectionOptions = {}
         userId,
       });
       
-      console.log('Proximity enter event sent successfully to REST API');
+      logger.debug('Proximity enter event sent successfully to REST API');
     } catch (error) {
       console.error('Error sending proximity enter event to API:', error);
     }
@@ -109,7 +110,7 @@ export const useProximityDetection = (options: UseProximityDetectionOptions = {}
         userId,
       });
       
-      console.log('Proximity exit event sent successfully to REST API');
+      logger.debug('Proximity exit event sent successfully to REST API');
     } catch (error) {
       console.error('Error sending proximity exit event to API:', error);
     }
@@ -230,7 +231,7 @@ export const useProximityDetection = (options: UseProximityDetectionOptions = {}
       });
 
       setIsWatching(true);
-      console.log('Proximity watching started en BACKGROUND');
+      logger.debug('Proximity watching started en BACKGROUND');
     } catch (err: any) {
       console.error('Error starting location watching:', err);
       setError(err.message || 'Error al iniciar el monitoreo');
@@ -250,7 +251,7 @@ export const useProximityDetection = (options: UseProximityDetectionOptions = {}
       }
     }
     setIsWatching(false);
-    console.log('Proximity watching stopped');
+    logger.debug('Proximity watching stopped');
   }, []);
 
   // Force proximity check
