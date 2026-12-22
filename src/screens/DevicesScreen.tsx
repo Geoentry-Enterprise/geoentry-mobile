@@ -14,6 +14,7 @@ import { useDevices, useDeviceStats } from '../hooks/useDevices';
 import { useEvents } from '../hooks/useEvents';
 import { useCurrentUser } from '../hooks/useCurrentUser';
 import { deviceService } from '../services/deviceService';
+import { apiService } from '../services/apiService';
 import { Modal } from 'react-native';
 
 interface StatCardProps {
@@ -108,6 +109,7 @@ const DevicesScreen: React.FC = () => {
   const [provisionSSID, setProvisionSSID] = useState('');
   const [provisionPassword, setProvisionPassword] = useState('');
   const [provisioning, setProvisioning] = useState(false);
+  const [provisionApiKey, setProvisionApiKey] = useState<string | null>(null);
   const [provisionMessage, setProvisionMessage] = useState('');
   const [currentDeviceId, setCurrentDeviceId] = useState<string | null>(null);
 
@@ -153,9 +155,31 @@ const DevicesScreen: React.FC = () => {
     }
   };
 
+  // Se ejecuta ANTES de conectarse al WiFi del ESP32 (después el celular pierde internet)
+  const openProvisioning = async () => {
+    setProvisionApiKey(null);
+    setProvisionMessage('Preparando credenciales seguras...');
+    setProvisionModalVisible(true);
+    try {
+      const deviceId = await deviceService.getDeviceId();
+      await apiService.registerDevice();
+      const { api_key } = await apiService.issueDeviceApiKey(deviceId);
+      setProvisionApiKey(api_key);
+      setProvisionMessage('');
+    } catch (error) {
+      console.error('Error preparing provisioning:', error);
+      setProvisionMessage('No se pudo preparar la configuración. Revisa tu conexión a internet e inténtalo de nuevo.');
+    }
+  };
+
   const handleProvisionDevice = async () => {
     if (!provisionSSID) {
       setProvisionMessage('Por favor ingresa el nombre de tu red WiFi');
+      return;
+    }
+
+    if (!provisionApiKey) {
+      setProvisionMessage('Faltan las credenciales del dispositivo. Cierra esta ventana y ábrela de nuevo con internet.');
       return;
     }
 
@@ -169,6 +193,7 @@ const DevicesScreen: React.FC = () => {
         password: provisionPassword,
         userId: userProfile?.id,
         deviceId: deviceId,
+        apiKey: provisionApiKey,
       };
 
       const response = await fetch('http://192.168.4.1/api/provision', {
@@ -180,6 +205,7 @@ const DevicesScreen: React.FC = () => {
       });
 
       if (response.ok) {
+        setProvisionApiKey(null);
         setProvisionMessage('¡Dispositivo configurado con éxito! Se reiniciará y conectará a tu WiFi.');
         setTimeout(() => {
           setProvisionModalVisible(false);
@@ -276,7 +302,7 @@ const DevicesScreen: React.FC = () => {
           </View>
           <Pressable
             style={tw`bg-blue-600 p-3 rounded-full`}
-            onPress={() => setProvisionModalVisible(true)}
+            onPress={openProvisioning}
           >
             <MaterialIcons name="add" size={24} color="white" />
           </Pressable>
@@ -331,7 +357,7 @@ const DevicesScreen: React.FC = () => {
 
             <Text style={tw`text-gray-300 mb-4`}>
               1. Enciende el ESP32. Si es nuevo, creará una red WiFi llamada <Text style={tw`font-bold text-white`}>GeoEntry-Setup</Text>.{'\n'}
-              2. Conecta tu celular a esa red WiFi.{'\n'}
+              2. Conecta tu celular a esa red WiFi. La contraseña de configuración aparece en el monitor serie del ESP32.{'\n'}
               3. Ingresa los datos de tu WiFi de casa y presiona Configurar.
             </Text>
 

@@ -3,8 +3,8 @@ import { Database } from '../types/supabase';
 import { supabase } from '../supabase/supabase-client';
 import { deviceService } from './deviceService';
 
-//const API_BASE_URL = 'https://geoentry-rest-production.up.railway.app/api';
-const API_BASE_URL = 'https://geoentry-rest-production.up.railway.app/api';
+// Configurable por entorno (EXPO_PUBLIC_API_URL en eas.json); por defecto, producción
+const API_BASE_URL = (process.env.EXPO_PUBLIC_API_URL ?? 'https://geoentry-rest-production.up.railway.app/api').replace(/\/+$/, '');
 
 // Tipos basados en la estructura de Supabase
 type LocationRow = Database['public']['Tables']['locations']['Row'];
@@ -100,12 +100,16 @@ class ApiService {
       // Separar silenceErrors del resto de opciones de fetch
       const { silenceErrors, ...fetchOptions } = options;
 
+      // Token de la sesión de Supabase: el backend lo exige para identificar al usuario
+      const { data: { session } } = await supabase.auth.getSession();
+
       const response = await fetch(url, {
+        ...fetchOptions,
         headers: {
           'Content-Type': 'application/json',
-          ...fetchOptions.headers,
+          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
+          ...(fetchOptions.headers as Record<string, string> | undefined),
         },
-        ...fetchOptions,
       });
       if (!response.ok) {
         const errorText = await response.text();
@@ -331,6 +335,16 @@ class ApiService {
   }
 
   // Registrar dispositivo móvil en el backend
+  /**
+   * Pide al backend una API key nueva para el dispositivo (rota la anterior).
+   * Se muestra una sola vez; se entrega al ESP32 durante el aprovisionamiento.
+   */
+  async issueDeviceApiKey(
+    deviceId: string,
+  ): Promise<{ device_id: string; api_key: string }> {
+    return this.makeRequest(`/devices/${deviceId}/api-key`, { method: 'POST' });
+  }
+
   async registerDevice(): Promise<void> {
     try {
       const userId = await this.getCurrentUserId();

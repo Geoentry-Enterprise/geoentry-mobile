@@ -2,6 +2,7 @@ import * as Device from 'expo-device';
 import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import uuid from 'react-native-uuid';
+import { logger } from '../utils/logger'
 
 interface DeviceInfo {
   deviceId: string;
@@ -126,7 +127,7 @@ class DeviceService {
       await AsyncStorage.removeItem(STORAGE_KEYS.USER_ID);
       this.deviceInfo = null;
       this.userInfo = null;
-      console.log('Cleared old IDs, will regenerate UUID-based IDs');
+      logger.debug('Cleared old IDs, will regenerate UUID-based IDs');
     } catch (error) {
       console.error('Error clearing old IDs:', error);
     }
@@ -147,13 +148,13 @@ class DeviceService {
       let needsUpdate = false;
       
       if (currentDeviceId && !this.isValidUUID(currentDeviceId)) {
-        console.log('Device ID is not a valid UUID, regenerating...');
+        logger.debug('Device ID is not a valid UUID, regenerating...');
         await AsyncStorage.removeItem(STORAGE_KEYS.DEVICE_ID);
         needsUpdate = true;
       }
       
       if (currentUserId && !this.isValidUUID(currentUserId)) {
-        console.log('User ID is not a valid UUID, regenerating...');
+        logger.debug('User ID is not a valid UUID, regenerating...');
         await AsyncStorage.removeItem(STORAGE_KEYS.USER_ID);
         needsUpdate = true;
       }
@@ -161,7 +162,7 @@ class DeviceService {
       if (needsUpdate) {
         this.deviceInfo = null;
         this.userInfo = null;
-        console.log('Old non-UUID IDs cleared, will generate new UUIDs');
+        logger.debug('Old non-UUID IDs cleared, will generate new UUIDs');
       }
     } catch (error) {
       console.error('Error ensuring valid UUIDs:', error);

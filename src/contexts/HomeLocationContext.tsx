@@ -8,6 +8,7 @@ import {
   DEFAULT_PROXIMITY_SETTINGS,
 } from '../types/location';
 import { apiService } from '../services/apiService';
+import { logger } from '../utils/logger'
 
 interface HomeLocationState {
   homeLocations: HomeLocation[];
@@ -130,7 +131,7 @@ export const HomeLocationProvider: React.FC<{ children: ReactNode }> = ({ childr
           }
         }
       } catch (apiError) {
-        console.log('API not available, loading from local storage:', apiError);
+        logger.debug('API not available, loading from local storage:', apiError);
         // Fallback to local storage if API fails
         const homeLocationsData = await AsyncStorage.getItem(STORAGE_KEYS.HOME_LOCATIONS);
         if (homeLocationsData) {
@@ -178,7 +179,7 @@ export const HomeLocationProvider: React.FC<{ children: ReactNode }> = ({ childr
         const updatedLocations = [...state.homeLocations, savedLocation];
         await AsyncStorage.setItem(STORAGE_KEYS.HOME_LOCATIONS, JSON.stringify(updatedLocations));
       } catch (apiError) {
-        console.log('API save failed, saving locally:', apiError);
+        logger.debug('API save failed, saving locally:', apiError);
         // Fallback to local save if API fails
         const newLocation: HomeLocation = {
           ...locationData,
@@ -213,7 +214,7 @@ export const HomeLocationProvider: React.FC<{ children: ReactNode }> = ({ childr
         );
         await AsyncStorage.setItem(STORAGE_KEYS.HOME_LOCATIONS, JSON.stringify(updatedLocations));
       } catch (apiError) {
-        console.log('API update failed, updating locally:', apiError);
+        logger.debug('API update failed, updating locally:', apiError);
         // Fallback to local update if API fails
         dispatch({ type: 'UPDATE_HOME_LOCATION', payload: { id, updates } });
         
@@ -239,7 +240,7 @@ export const HomeLocationProvider: React.FC<{ children: ReactNode }> = ({ childr
         await apiService.deleteLocation(id);
         dispatch({ type: 'DELETE_HOME_LOCATION', payload: id });
       } catch (apiError) {
-        console.log('API delete failed, deleting locally:', apiError);
+        logger.debug('API delete failed, deleting locally:', apiError);
         // Fallback to local delete if API fails
         dispatch({ type: 'DELETE_HOME_LOCATION', payload: id });
       }
