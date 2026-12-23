@@ -101,16 +101,27 @@ class ApiService {
       const { silenceErrors, ...fetchOptions } = options;
 
       // Token de la sesión de Supabase: el backend lo exige para identificar al usuario
-      const { data: { session } } = await supabase.auth.getSession();
+      const send = async (token?: string) =>
+        fetch(url, {
+          ...fetchOptions,
+          headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            ...(fetchOptions.headers as Record<string, string> | undefined),
+          },
+        });
 
-      const response = await fetch(url, {
-        ...fetchOptions,
-        headers: {
-          'Content-Type': 'application/json',
-          ...(session?.access_token ? { Authorization: `Bearer ${session.access_token}` } : {}),
-          ...(fetchOptions.headers as Record<string, string> | undefined),
-        },
-      });
+      const { data: { session } } = await supabase.auth.getSession();
+      let response = await send(session?.access_token);
+
+      // Token caducado (p. ej. la tarea en segundo plano estuvo horas sin correr):
+      // renovar la sesión una vez y reintentar antes de fallar.
+      if (response.status === 401 && session) {
+        const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
+        if (!refreshError && refreshed.session?.access_token) {
+          response = await send(refreshed.session.access_token);
+        }
+      }
       if (!response.ok) {
         const errorText = await response.text();
         if (!silenceErrors) {
@@ -187,7 +198,7 @@ class ApiService {
       }
 
       // Obtener solo las ubicaciones del usuario actual
-      const url = `/locations?profile_id=${userId}`;
+      const url = `/locations/user/${userId}`;
 
       const result = await this.makeRequest<ApiHomeLocation[]>(url);
 
@@ -260,7 +271,7 @@ class ApiService {
       throw new Error('User not authenticated');
     }
 
-    await this.makeRequest(`/locations/${id}?profile_id=${userId}`, {
+    await this.makeRequest(`/locations/${id}`, {
       method: 'DELETE',
     });
   }
